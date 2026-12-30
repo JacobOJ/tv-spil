@@ -38,3 +38,4 @@ canvas.tegn{position:absolute;inset:0;margin:auto;width:auto;height:auto;max-wid
 @media(orientation:portrait){.deling{flex-direction:column}.deling .kaempe{flex:0 0 38%;font-size:30vw}}
 .billed{width:1.3em;height:1.3em;display:block;margin:auto;pointer-events:none}
 .prikker{font-size:min(5vw,26px);color:#087f5b;letter-spacing:.15em;line-height:1.3;pointer-events:none}
+.brik{width:88%;height:82%;object-fit:contain;pointer-events:none;border-radius:14px}

@@ -91,7 +91,7 @@ function pad(s) {
   if (s.t === 'tryk') return app.append(knap(s.i, c, 'a'))
   if (s.t === 'knapper') {
     const g = $('div', 'knapper'), n = s.k.length, bred = innerWidth > innerHeight; const kol = s.kol || (bred ? Math.min(n, n > 4 ? Math.ceil(n / 2) : n) : n > 3 ? 2 : 1)
-    g.style.gridTemplateColumns = `repeat(${kol},minmax(0,1fr))`; for (const k of s.k) { const b = knap(k.i, k.c || c, k.id); if (k.p) b.append($('div', 'prikker', '●'.repeat(k.p))); g.append(b) } return app.append(g)
+    g.style.gridTemplateColumns = `repeat(${kol},minmax(0,1fr))`; for (const k of s.k) { const b = knap(k.b ? '' : k.i, k.c || c, k.id); if (k.b && k.b.startsWith('data:image/')) { const im = new Image(); im.src = k.b; im.className = 'brik'; im.draggable = false; b.append(im) } if (k.p) b.append($('div', 'prikker', '●'.repeat(k.p))); g.append(b) } return app.append(g)
   }
   if (s.t === 'pind') {
     const d = $('div', 'deling'), f = $('div', 'felt'); f.append($('div', 'hint', '👆')); d.append(f); if (s.b) d.append(knap(s.b, c, 'a')); app.append(d)

@@ -1,0 +1,24 @@
+// Puslespil: brikkerne er delt ud på skærmene. Den, der har brikken til det blinkende hul, lægger den.
+const M = [['#8fd8ff', '#7ccf5c', [['☀️', .85, .17, .2], ['🏠', .28, .56, .42], ['🌳', .72, .55, .46], ['🌻', .52, .84, .2], ['🐶', .9, .85, .2], ['☁️', .45, .15, .2]]], ['#46b3e6', '#f0d28a', [['🐳', .3, .3, .4], ['🐙', .75, .55, .36], ['🐠', .55, .22, .2], ['🦀', .3, .86, .22], ['🐚', .6, .88, .16], ['🐢', .84, .22, .22], ['🐟', .12, .62, .18]]], ['#1c1650', '#7a6fc0', [['🚀', .35, .45, .48], ['🌍', .8, .28, .3], ['👽', .78, .74, .28], ['⭐', .12, .15, .13], ['🌙', .56, .14, .18], ['🛸', .14, .8, .22]]], ['#ffc9de', '#a6df8d', [['🏰', .5, .42, .52], ['🦄', .2, .75, .32], ['👸', .8, .75, .28], ['🌈', .14, .22, .26], ['🦋', .85, .2, .16]]]]
+export default {
+  navn: 'Puslespil', ikon: '🖼️', farve: '#0b7285', pad: { t: 'ingen', i: '🖼️' },
+  bot(p, dt, g, game, tryk) { p.bt = (p.bt || 2) - dt; if (p.bt <= 0) { p.bt = g.rand(1, 2.4); if (p.br && p.br.includes(game.hul)) tryk(p, 'b' + game.hul) } },
+  create(g) {
+    const { W, H, ctx } = g, X = 385, Y = 95, S = 600, BA = [[3, 2], [3, 3], [4, 3]], Q = Math.round(S * .95), motiver = g.shuffle(M); let bane = 0, kol, rk, bil, brik, lagt, hul, raek, fejl = 0, slut = 0, lagtT = 0
+    const byg = () => { [kol, rk] = BA[bane]; const [a, b, em] = motiver[bane]; bil = document.createElement('canvas'); bil.width = bil.height = S; const x = bil.getContext('2d'); x.fillStyle = a; x.fillRect(0, 0, S, S); x.fillStyle = b; x.beginPath(); x.ellipse(S / 2, S * 1.02, S * .85, S * .36, 0, 0, 7); x.fill(); x.textAlign = 'center'; x.textBaseline = 'middle'; for (const [e, u, v, z] of em) { x.font = `${z * S * .84}px sans-serif`; x.fillText(e, u * S, v * S) }
+      brik = []; const w = S / kol, h = S / rk; for (let i = 0; i < kol * rk; i++) { const c = document.createElement('canvas'); c.width = 130; c.height = Math.round(130 * h / w); c.getContext('2d').drawImage(bil, (i % kol) * w, (i / kol | 0) * h, w, h, 0, 0, c.width, c.height); brik.push(c.toDataURL('image/jpeg', .72)) } lagt = Array(kol * rk).fill(0); raek = g.shuffle([...lagt.keys()]); hul = raek.pop(); slut = 0; del() }
+    // Hver spiller ser højst fire brikker, og hullets brik ligger altid hos netop én
+    const del = () => { const n = g.players.length; if (!n) return; const fri = lagt.map((v, i) => i).filter(i => !lagt[i]); const maks = n === 1 ? 4 : 3; let and = g.shuffle(fri.filter(i => i !== hul)); const ejer = g.rand(n) | 0; g.players.forEach((p, k) => { p.br = and.splice(0, k === ejer ? maks - 1 : Math.min(maks, Math.ceil(fri.length / n))); if (k === ejer) p.br.push(hul); p.br = g.shuffle(p.br); g.pad(p, p.br.length ? { t: 'knapper', kol: 2, k: p.br.map(i => ({ id: 'b' + i, b: brik[i], c: '#fff4dc' })) } : { t: 'ingen', i: '👀' }) }) }; byg()
+    return {
+      get hul() { return hul }, join: del, leave: del,
+      tryk(p, id) { const i = +String(id).slice(1); if (slut || !p.br || !p.br.includes(i) || p.vent > g.t) return; if (i === hul) { lagt[i] = 1; lagtT = 1; const x = X + (i % kol + .5) * S / kol, y = Y + ((i / kol | 0) + .5) * S / rk; g.sfx.ding(); g.burst(x, y, p.c, 20); g.float(p.e, x, y, '#fff', 90); g.buzz(p, 60); const tot = BA.reduce((q, [a, b]) => q + a * b, 0), nu = BA.slice(0, bane).reduce((q, [a, b]) => q + a * b, 0) + lagt.filter(Boolean).length; g.progress = nu / tot; if (!raek.length) { slut = .01; g.sfx.win(); g.burst(X + S / 2, 300, g.KONF, 60, 600); g.players.forEach(p => g.pad(p, { t: 'ingen', i: '🎉' })) } else { hul = raek.pop(); del() } } else { fejl++; p.vent = g.t + 1; g.sfx.oev(); g.buzz(p, 150) } },
+      update(dt) { lagtT = Math.max(0, lagtT - dt * 3); if (slut) { slut += dt; if (slut > 3) { if (++bane >= BA.length) { g.stars = 3; g.finish() } else byg() } } },
+      draw() {
+        g.bg('pusle', x => { g.grad(x, '#0b7285', '#3bc9db') }); g.rrect(X - 16, Y - 16, S + 32, S + 32, 20, '#a8703a', '#ffe8cc', 5); ctx.fillStyle = '#5c3d1f'; ctx.fillRect(X, Y, S, S); const w = S / kol, h = S / rk
+        lagt.forEach((v, i) => { const a = (i % kol) * w, b = (i / kol | 0) * h; if (v || slut) ctx.drawImage(bil, a, b, w, h, X + a, Y + b, w, h); else { ctx.globalAlpha = .16; ctx.drawImage(bil, a, b, w, h, X + a, Y + b, w, h); ctx.globalAlpha = 1 } if (!slut) { ctx.strokeStyle = '#ffffff90'; ctx.lineWidth = 3; ctx.strokeRect(X + a, Y + b, w, h) } })
+        if (!slut) { const a = X + (hul % kol) * w, b = Y + (hul / kol | 0) * h; ctx.globalAlpha = .35 + Math.sin(g.t * 6) * .25; ctx.fillStyle = '#ffe14d'; ctx.fillRect(a, b, w, h); ctx.globalAlpha = 1; ctx.strokeStyle = '#ffe14d'; ctx.lineWidth = 9; ctx.strokeRect(a + 4, b + 4, w - 8, h - 8); g.emoji('❔', a + w / 2, b + h / 2, 80 + Math.sin(g.t * 6) * 8) }
+        g.players.forEach((p, i) => { const l = i % 2 === 0, x = l ? 190 : W - 145, y = 210 + (i / 2 | 0) * 150; g.token(p, x, y - (slut ? Math.abs(Math.sin(g.t * 7 + i)) * 24 : 0), 50) })
+      },
+    }
+  },
+}
