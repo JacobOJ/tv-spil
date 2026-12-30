@@ -53,5 +53,11 @@
  "racer-navn": "Racerbiler",
  "racer": "Racerbiler! Styr med fingeren, og kør tre gange rundt på banen!",
  "fisk-navn": "Fisketur",
- "fisk": "Fisketur! Sejl med din båd, og tryk for at slippe krogen. Fang en masse fisk sammen!"
+ "fisk": "Fisketur! Sejl med din båd, og tryk for at slippe krogen. Fang en masse fisk sammen!",
+ "kartoffel-navn": "Varm kartoffel",
+ "kartoffel": "Varm kartoffel! Skynd dig at kaste den videre til en af de andre, før den springer!",
+ "sang-navn": "Husk melodien",
+ "sang": "Husk melodien! Lyt til klokkerne, og spil så melodien sammen, i den rigtige rækkefølge!",
+ "sne-navn": "Sneboldkamp",
+ "sne": "Sneboldkamp! Løb rundt, og kast snebolde på de andre!"
 }

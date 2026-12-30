@@ -1,11 +1,17 @@
 // Telefon/tablet: vælg dyr, vælg spil, og vær controller.
 const $ = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; const b = { '\uE001': 'enh1', '\uE002': 'enh2' }[txt]; if (b) { const i = new Image(); i.src = `/dyr/${b}.png`; i.className = 'billed'; i.draggable = false; i.alt = ''; e.append(i) } else if (txt != null) e.textContent = txt; return e }
 const app = document.getElementById('app')
+// Almindelige klik udebliver i Chrome lige efter, at en finger har været på tegnefladen eller styrepinden.
+// Derfor reagerer alle knapper på, at fingeren slipper (elementets 'trykket').
+const knapUnder = e => { let q = e.target; while (q && !q.trykket) q = q.parentElement; return q }; let nede = null
+addEventListener('pointerdown', e => { const k = knapUnder(e); if (k) nede = { k, id: e.pointerId, x: e.clientX, y: e.clientY } })
+addEventListener('pointercancel', () => { nede = null })
+addEventListener('pointerup', e => { const n = nede; if (!n || n.id !== e.pointerId) return; nede = null; if (!n.k.disabled && Math.hypot(e.clientX - n.x, e.clientY - n.y) < 30) n.k.trykket() })
 let store = {}; try { store = JSON.parse(localStorage.tvspil || '{}') } catch {}
 const save = () => { try { localStorage.tvspil = JSON.stringify(store) } catch {} }
 if (!store.id) { store.id = Array.from({ length: 12 }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.random() * 32 | 0]).join(''); save() }
 
-let ws, st = null, intetTv = false, venterNy = false, sidst = ''
+let papir = null, ws, st = null, intetTv = false, venterNy = false, sidst = ''
 const send = m => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)) }
 function connect() {
   ws = new WebSocket(`ws://${location.host}/ws/pad`)
@@ -14,7 +20,7 @@ function connect() {
     const m = JSON.parse(e.data)
     if (m.t === 'ny') { venterNy = true; maybeReload() }
     else if (m.t === 'intettv') { intetTv = true; st = null; draw() }
-    else if (m.t === 'st') { intetTv = false; st = m; maybeReload(); draw() }
+    else if (m.t === 'st') { intetTv = false; if (m.s !== 'spil') papir = null; st = m; maybeReload(); draw() }
     else if (m.t === 'bz') { try { navigator.vibrate && navigator.vibrate(m.ms || 40) } catch {} }
   }
   ws.onclose = () => { st = null; draw(); setTimeout(connect, 1000) }
@@ -45,30 +51,32 @@ function draw() {
   const top = $('div', 'top'), mig = $('button', 'mig', st.me.e); mig.style.background = st.me.c
   top.append(mig, $('div', 'flex')); app.append(top)
   if (st.s === 'menu') {
-    mig.onclick = () => { send({ t: 'skift' }) }
+    mig.trykket = () => { send({ t: 'skift' }) }
     const sc = $('div', 'scroll'), g = $('div', 'grid')
     for (const s of st.spil) {
       const b = $('button', 'spil' + (s.id === st.valgt ? ' valgt' : '')); b.style.background = s.f
       b.append($('b', '', s.i), $('span', '', s.n)); if (s.ny) b.append($('i', '', '✨'))
-      b.onclick = () => send({ t: 'vaelg', id: s.id }); g.append(b)
+      b.trykket = () => send({ t: 'vaelg', id: s.id }); g.append(b)
     }
-    sc.append(g); const go = $('button', 'start', '▶'); go.disabled = !st.valgt; go.onclick = () => send({ t: 'start' })
+    sc.append(g); const go = $('button', 'start', '▶'); go.disabled = !st.valgt; go.trykket = () => send({ t: 'start' })
     app.append(sc, go); sc.scrollTop = oldScroll; return
   }
-  const h = $('button', 'hjem', '🏠'); let ti
-  h.onpointerdown = () => { h.classList.add('hold'); ti = setTimeout(() => send({ t: 'hjem' }), 1200) }
-  h.onpointerup = h.onpointerleave = h.onpointercancel = () => { h.classList.remove('hold'); clearTimeout(ti) }
+  const h = $('button', 'hjem', '🏠')
+  h.trykket = () => {
+    const o = $('div', 'spoerg'), ja = $('button', 'kaempe', '🏠'), nej = $('button', 'kaempe', '▶️'); ja.style.background = '#e8590c'; nej.style.background = '#19c37d'
+    ja.trykket = () => { o.remove(); send({ t: 'hjem' }) }; nej.trykket = () => o.remove(); o.append(ja, nej); app.append(o)
+  }
   top.append(h)
   if (st.s === 'slut') {
     const d = $('div', 'igen'), a = $('button', 'kaempe', '🔁'), b = $('button', 'kaempe', '🏠'); a.style.background = '#19c37d'; b.style.background = '#4a35a8'
-    a.onclick = () => send({ t: 'igen' }); b.onclick = () => send({ t: 'hjem' }); d.append(a, b); app.append(d); return
+    a.trykket = () => send({ t: 'igen' }); b.trykket = () => send({ t: 'hjem' }); d.append(a, b); app.append(d); return
   }
   if (st.s === 'intro') { const m = $('div', 'midt'); m.append($('div', '', st.ikon)); app.append(m); return }
   pad(st.pad || { t: 'ingen' })
 }
 function vaelgDyr() {
   const sc = $('div', 'scroll'), g = $('div', 'grid')
-  for (const d of st.dyr) { const b = $('button', 'dyr' + (d.o ? ' optaget' : ''), d.e); b.style.background = d.c; b.disabled = d.o; b.onclick = () => { store.animal = d.id; save(); send({ t: 'dyr', animal: d.id }) }; g.append(b) }
+  for (const d of st.dyr) { const b = $('button', 'dyr' + (d.o ? ' optaget' : ''), d.e); b.style.background = d.c; b.disabled = d.o; b.trykket = () => { store.animal = d.id; save(); send({ t: 'dyr', animal: d.id }) }; g.append(b) }
   sc.append(g); app.append(sc)
 }
 function knap(icon, color, id) {
@@ -103,19 +111,22 @@ function pad(s) {
     return
   }
   if (s.t === 'tegn') {
-    const f = $('div', 'felt'); f.style.background = '#fff'; const cv = $('canvas', 'tegn'); f.append(cv); const row = $('div', 'farver'); app.append(f, row)
-    let farve = s.f[0]; const bs = s.f.map(k => { const b = $('button', '', k === 'visk' ? '🧽' : ''); b.style.background = k === 'visk' ? '#8a7fc0' : k; b.onclick = () => { farve = k; bs.forEach(q => q.classList.toggle('valgt', q === b)) }; row.append(b); return b }); bs[0].classList.add('valgt')
-    // Feltet dækker præcis tv'ets lærred: samme sideforhold
-    const r0 = f.getBoundingClientRect(), a = s.a || 16 / 9, w = Math.min(r0.width, r0.height * a), h = w / a
-    cv.style.cssText = `inset:auto;left:${(r0.width - w) / 2}px;top:${(r0.height - h) / 2}px;width:${w}px;height:${h}px;background:#fffdf5`; f.style.background = '#ffffff18'
-    cv.width = w; cv.height = h; const x = cv.getContext('2d'); x.lineCap = x.lineJoin = 'round'; let last = null, buf = []
-    const flush = () => { if (buf.length) { send({ t: 'streg', f: farve, p: buf }); buf = buf.slice(-2) } }
-    const tid = setInterval(() => { if (!cv.isConnected) return clearInterval(tid); if (buf.length > 2) flush() }, 50)
-    const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / w, (e.clientY - r.top) / h] }
-    const line = (a, b) => { x.strokeStyle = farve === 'visk' ? '#fffdf5' : farve; x.lineWidth = w * (farve === 'visk' ? .06 : .02); x.beginPath(); x.moveTo(a[0] * w, a[1] * h); x.lineTo(b[0] * w + .01, b[1] * h); x.stroke() }
-    cv.onpointerdown = e => { if (last) return; try { cv.setPointerCapture(e.pointerId) } catch {} last = pt(e); last.pid = e.pointerId; buf = last.map(v => +v.toFixed(4)); line(last, last); buf.push(...buf); flush() }
-    cv.onpointermove = e => { if (!last || e.pointerId !== last.pid) return; const p = pt(e); line(last, p); p.pid = last.pid; last = p; buf.push(+p[0].toFixed(4), +p[1].toFixed(4)) }
-    cv.onpointerup = cv.onpointercancel = e => { if (!last || e.pointerId !== last.pid) return; flush(); last = null; buf = [] }
+    // Papiret er kvadratisk og ens på alle skærme. Det bliver liggende, selvom skærmen vendes.
+    const f = $('div', 'felt'), row = $('div', 'farver'), S = 900; f.style.background = 'none'
+    if (!papir) { papir = $('canvas', 'tegn'); papir.width = papir.height = S; papir.farve = s.f[0] }
+    const cv = papir, x = cv.getContext('2d'); x.lineCap = x.lineJoin = 'round'; f.append(cv); app.append(f, row)
+    const bs = s.f.map(k => { const b = $('button', k === papir.farve ? 'valgt' : '', k === 'visk' ? '🧽' : ''); b.style.background = k === 'visk' ? '#8a7fc0' : k; b.onpointerdown = () => { papir.farve = k; bs.forEach(q => q.classList.toggle('valgt', q === b)) }; row.append(b); return b })
+    const v = $('button', 'visning'); v.innerHTML = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2.4"><rect x="3" y="3" width="12" height="12" rx="2"/><rect x="9" y="9" width="12" height="12" rx="2" fill="#fff6"/></svg>'
+    v.trykket = () => send({ t: 'k', id: 'vis', d: 1 }); app.querySelector('.top').insertBefore(v, app.querySelector('.hjem'))
+    let sidste = null, pid = null, buf = []
+    const flush = () => { if (buf.length) { send({ t: 'streg', f: papir.farve, p: buf }); buf = buf.slice(-2) } }
+    const tid = setInterval(() => { if (!f.isConnected) return clearInterval(tid); if (buf.length > 2) flush() }, 50)
+    const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height] }
+    const line = (a, b) => { const vi = papir.farve === 'visk'; x.globalCompositeOperation = vi ? 'destination-out' : 'source-over'; x.strokeStyle = vi ? '#000' : papir.farve; x.lineWidth = S * (vi ? .09 : .028); x.beginPath(); x.moveTo(a[0] * S, a[1] * S); x.lineTo(b[0] * S + .1, b[1] * S); x.stroke() }
+    const slip = () => { flush(); pid = null; sidste = null; buf = [] }
+    cv.onpointerdown = e => { e.preventDefault(); if (pid !== null) slip(); pid = e.pointerId; try { cv.setPointerCapture(pid) } catch {} sidste = pt(e); buf = sidste.map(q => +q.toFixed(4)); line(sidste, sidste); buf.push(...buf); flush() }
+    cv.onpointermove = e => { if (e.pointerId !== pid) return; for (const q of (e.getCoalescedEvents ? e.getCoalescedEvents() : [e]).concat(e)) { const p = pt(q); if (Math.hypot(p[0] - sidste[0], p[1] - sidste[1]) < .002) continue; line(sidste, p); sidste = p; buf.push(+p[0].toFixed(4), +p[1].toFixed(4)) } }
+    cv.onpointerup = cv.onpointercancel = e => { if (e.pointerId === pid) slip() }
     return
   }
   const m = $('div', 'midt'); m.append($('div', '', s.i || '👀')); app.append(m)
