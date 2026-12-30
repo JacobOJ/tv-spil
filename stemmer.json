@@ -97,5 +97,15 @@
   "ssp-navn": "Sten, saks, papir",
   "ssp": "Sten, saks, papir! Vælg i hemmelighed. Sten slår saks, saks slår papir, og papir slår sten!",
   "faar-navn": "Hyrdehunde",
-  "faar": "Hyrdehundene! Fårene løber væk fra jer. Få dem sammen ind i folden!"
+  "faar": "Hyrdehundene! Fårene løber væk fra jer. Få dem sammen ind i folden!",
+  "bombe-navn": "Bombe-labyrint",
+  "bombe": "Bombe-labyrint! Læg en bombe ved kasserne, og løb så væk!",
+  "kanon-navn": "Kanonkuglen",
+  "kanon": "Kanonkuglen! Hold knappen nede for at lade, og slip for at skyde!",
+  "monst-navn": "Hvad kommer så?",
+  "monst": "Hvad kommer så? Se på rækken, og find den, der mangler!",
+  "haps-navn": "Store fisk, små fisk",
+  "haps": "Store fisk, små fisk! Spis dem, der er mindre end dig, og svøm væk fra de store!",
+  "tromme-navn": "Trommeslager",
+  "tromme": "Trommeslager! Slå på trommen, når prikken rammer den!"
 }
