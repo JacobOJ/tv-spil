@@ -58,7 +58,7 @@ function burst(x, y, c, n = 14, sp = 320) { for (let i = 0; i < n && parts.lengt
 const float = (t, x, y, c = '#fff', size = 44) => floats.push({ t, x, y, c, size, l: 1 })
 const KONF = ['#ff5a5f', '#ffe14d', '#2fc85a', '#2f9bff', '#ff7ac8', '#fff']
 function fx(dt) { parts = parts.filter(p => (p.l -= dt) > 0); for (const p of parts) { p.vy += 600 * dt; p.x += p.vx * dt; p.y += p.vy * dt; ctx.fillStyle = p.c; const r = p.r * Math.min(1, p.l * 3); ctx.fillRect(p.x - r, p.y - r, r * 2, r * 2) }
-  floats = floats.filter(f => (f.l -= dt) > 0); for (const f of floats) { ctx.globalAlpha = Math.min(1, f.l * 2); text(f.t, f.x, f.y - (1 - f.l) * 60, f.size, f.c, 'center', '#0006'); ctx.globalAlpha = 1 } }
+  floats = floats.filter(f => (f.l -= dt) > 0); for (const f of floats) { ctx.globalAlpha = Math.min(1, f.l * 2); /[\u0000-\u007f]/.test(f.t[0]) ? text(f.t, f.x, f.y - (1 - f.l) * 60, f.size, f.c, 'center', '#0006') : emoji(f.t, f.x, f.y - (1 - f.l) * 60, f.size); ctx.globalAlpha = 1 } }
 
 // ---------- spillere og forbindelse ----------
 let ws, players = [], spil = [], state = 'menu', stT = 0, valgt = null, cur = null, game = null, g = null, afloest = false, nytKlar = false, result = null
