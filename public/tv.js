@@ -131,6 +131,10 @@ function start() {
 let introEnd = 4, cnt = 0
 function begin() {
   g = { W, H, ctx, players, t: 0, left: cur.tid || 0, progress: 0, stars: 1, emoji, circle, rrect, text, token, star, bg, grad, burst, float, rand, pick, clamp, shuffle, sfx, say, music, KONF, TAU, finish,
+    // Styr en spiller ovenfra, og hold spillerne fra hinanden
+    gaa(p, dt, fart, k = 9) { const q = Math.min(1, dt * k); p.vx += (p.inp.x * fart - p.vx) * q; p.vy += (p.inp.y * fart - p.vy) * q; p.x += p.vx * dt; p.y += p.vy * dt },
+    skil(r, ps = players) { for (const p of ps) for (const q of ps) if (p !== q) { const dx = p.x - q.x, dy = p.y - q.y, d = Math.hypot(dx, dy) || 1; if (d < r * 2) { const h = (r * 2 - d) / 2; p.x += dx / d * h; p.y += dy / d * h } } },
+    skygge(x, y, r) { ctx.fillStyle = '#0003'; ctx.beginPath(); ctx.ellipse(x, y, r, r * .3, 0, 0, TAU); ctx.fill() },
     pad(p, spec) { p.pad = spec; tell(p) }, buzz(p, ms) { if (!p.bot) send({ t: 'bz', to: p.id, ms }) } }
   game = cur.create(g); state = 'spil'; stT = 0; fr = 0; slow = 0; tellAll()
 }
@@ -146,13 +150,14 @@ function finish() {
 
 // ---------- billedet ----------
 const BG = x => { grad(x, '#3a2391', '#6b3fc4', '#c05bb8'); x.fillStyle = '#ffffff14'; for (let i = 0; i < 26; i++) { x.beginPath(); x.arc((i * 211) % W, (i * 137) % H, 18 + i * 5 % 60, 0, TAU); x.fill() } }
+const KOL = () => spil.length > 15 ? 6 : 5
 const qr = new Image(); qr.src = '/qr.svg'
 function drawMenu() {
   bg('menu', BG)
-  const n = spil.length, kol = 5, cw = 172, ch = 206, x0 = 34, y0 = 34
-  spil.forEach((s, i) => { const x = x0 + (i % kol) * (cw + 10), y = y0 + (i / kol | 0) * (ch + 14), v = s.id === valgt, k = v ? 1 + Math.sin(stT * 5) * .03 : 1
+  const mange = spil.length > 15, kol = KOL(), cw = mange ? 143 : 172, ch = mange ? 121 : 206, x0 = 34, y0 = mange ? 30 : 34, ih = mange ? 64 : 96, iy = mange ? -17 : -22, ty = mange ? 40 : 66, tz = mange ? 18 : 23
+  spil.forEach((s, i) => { const x = x0 + (i % kol) * (cw + 10), y = y0 + (i / kol | 0) * (ch + (mange ? 13 : 14)), v = s.id === valgt, k = v ? 1 + Math.sin(stT * 5) * .03 : 1
     ctx.save(); ctx.translate(x + cw / 2, y + ch / 2); ctx.scale(k, k); rrect(-cw / 2, -ch / 2 + 6, cw, ch, 28, '#0004'); rrect(-cw / 2, -ch / 2, cw, ch, 28, s.farve, v ? '#ffe14d' : '#ffffff40', v ? 9 : 3)
-    emoji(s.ikon, 0, -22, 96); text(s.navn, 0, 66, 23); if (!seen.includes(s.id)) { rrect(cw / 2 - 66, -ch / 2 - 8, 70, 32, 16, '#ffe14d'); text('NYT', cw / 2 - 31, -ch / 2 + 9, 21, '#5a2a00') } ctx.restore() })
+    emoji(s.ikon, 0, iy, ih); text(s.navn, 0, ty, tz); if (!seen.includes(s.id) && mange) { star(cw / 2 - 12, -ch / 2 + 12, 19, '#ffe14d', Math.sin(stT * 3) * .2) } else if (!seen.includes(s.id)) { rrect(cw / 2 - 66, -ch / 2 - 8, 70, 32, 16, '#ffe14d'); text('NYT', cw / 2 - 31, -ch / 2 + 9, 21, '#5a2a00') } ctx.restore() })
   rrect(958, 34, 290, 652, 34, '#0004'); rrect(983, 58, 240, 240, 22, '#fff'); if (qr.complete && qr.naturalWidth) ctx.drawImage(qr, 988, 63, 230, 230)
   emoji('📱', 1060, 336, 46, Math.sin(stT * 3) * .15); text('➜', 1104, 336, 34); emoji('📺', 1150, 336, 46); text(location.host, 1103, 382, 23, '#ffffffcc')
   const hs = humans(); hs.forEach((p, i) => { ctx.globalAlpha = p.on ? 1 : .4; const r = hs.length > 6 ? 30 : 38; token(p, 1010 + (i % 3) * 93, 450 + (i / 3 | 0) * (hs.length > 6 ? 68 : 92) + Math.sin(stT * 4 + i) * 5, r); ctx.globalAlpha = 1 })
@@ -197,7 +202,7 @@ function step(dt) {
 }
 // Fjernbetjening: pile, OK og tilbage
 addEventListener('keydown', e => {
-  const i = spil.findIndex(s => s.id === valgt), d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 5, ArrowUp: -5 }[e.key]
+  const i = spil.findIndex(s => s.id === valgt), d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: KOL(), ArrowUp: -KOL() }[e.key]
   if (state === 'menu') { if (d && spil.length) vaelg(spil[clamp(i < 0 ? 0 : i + d, 0, spil.length - 1)].id); else if (e.key === 'Enter') start() }
   else if (state === 'slut' && e.key === 'Enter') start()
 })

@@ -4,7 +4,7 @@ export default {
   navn: 'Vendespil', ikon: '🃏', farve: '#1f9bb5', pad: { t: 'ingen', i: '👀' },
   bot(p, dt, g, game, tryk) { if (game.tur !== p || game.vent > 0) return; p.bt = (p.bt || 1) - dt; if (p.bt <= 0) { p.bt = g.rand(.6, 1.2); const fri = game.kort.map((k, i) => i).filter(i => !game.kort[i].op && !game.kort[i].v); const a = game.aabne[0]; const kend = a !== undefined && Math.random() < .65 && fri.find(i => game.kort[i].e === game.kort[a].e); tryk(p, 'k' + (kend !== undefined && kend !== false ? kend : g.pick(fri))) } },
   create(g) {
-    const { W, H } = g; let bane = 0, kort = [], kol = 4, aabne = [], tur = null, vent = 0, forsoeg = 0, faerdig = 0, sidst = 0; const PAR = [4, 6, 8]
+    const { W, H } = g; let bane = 0, kort = [], kol = 4, aabne = [], tur = null, vent = 0, forsoeg = 0, faerdig = 0, sidst = 0; const PAR = [4, 6]
     // Telefonen viser de samme kort på de samme pladser som tv'et
     const vis = () => { for (const p of g.players) g.pad(p, p === tur ? { t: 'knapper', kol, k: kort.map((k, i) => ({ id: 'k' + i, i: k.v ? '' : k.op ? k.e : '❔', c: k.v ? '#2b1b6b' : k.op ? '#fff4dc' : p.c })) } : { t: 'ingen', i: tur ? tur.e : '👀' }) }
     const naeste = () => { const ps = g.players; if (!ps.length) return; tur = ps[(ps.indexOf(tur) + 1) % ps.length]; g.buzz(tur, 120); sidst = 0; vis() }
