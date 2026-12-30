@@ -87,5 +87,15 @@
  "gulv-navn": "Farvegulvet",
  "gulv": "Farvegulvet! Skynd dig hen på den farve, du kan se øverst, før resten af gulvet falder!",
  "lys-navn": "Rødt lys, grønt lys",
- "lys": "Rødt lys, grønt lys! Hold knappen nede for at gå. Slip den, når der bliver rødt!"
+ "lys": "Rødt lys, grønt lys! Hold knappen nede for at gå. Slip den, når der bliver rødt!",
+ "mur-navn": "Murbrækker",
+ "mur": "Murbrækker! Træk dit bat frem og tilbage, og hold boldene i luften sammen!",
+ "vej-navn": "Over vejen",
+ "vej": "Over vejen! Tryk for at hoppe frem. Vent, til der ikke kommer nogen biler!",
+ "tov-navn": "Tovtrækning",
+ "tov": "Tovtrækning! Tryk i takt med trommen, så trækker I hårdest!",
+ "ssp-navn": "Sten, saks, papir",
+ "ssp": "Sten, saks, papir! Vælg i hemmelighed. Sten slår saks, saks slår papir, og papir slår sten!",
+ "faar-navn": "Hyrdehunde",
+ "faar": "Hyrdehundene! Fårene løber væk fra jer. Få dem sammen ind i folden!"
 }
