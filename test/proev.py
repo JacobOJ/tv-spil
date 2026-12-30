@@ -41,3 +41,4 @@ try:
         b.close()
 finally: srv.terminate()
 print('FEJL:' if fejl else 'ingen fejl', *dict.fromkeys(fejl), sep='\n')
+sys.exit(1 if fejl else 0)

@@ -156,7 +156,7 @@ const qr = new Image(); qr.src = '/qr.svg'
 function drawMenu() {
   bg('menu', BG)
   const mange = spil.length > 15, kol = KOL(), cw = mange ? 143 : 172, ch = mange ? 121 : 206, x0 = 34, y0 = mange ? 30 : 34, ih = mange ? 64 : 96, iy = mange ? -17 : -22, ty = mange ? 40 : 66, tz = mange ? 18 : 23
-  const rk = Math.ceil(n / kol), rh = ch + (mange ? 13 : 14), vr = Math.floor(Math.max(0, spil.findIndex(s => s.id === valgt)) / kol); rul += (clamp(vr - 2, 0, Math.max(0, rk - 5)) * rh - rul) * .18
+  const rk = Math.ceil(spil.length / kol), rh = ch + (mange ? 13 : 14), vr = Math.floor(Math.max(0, spil.findIndex(s => s.id === valgt)) / kol); rul += (clamp(vr - 2, 0, Math.max(0, rk - 5)) * rh - rul) * .18
   spil.forEach((s, i) => { const x = x0 + (i % kol) * (cw + 10), y = y0 + (i / kol | 0) * rh - (mange ? rul : 0); if (y < -ch - 20 || y > H + 20) return; const v = s.id === valgt, k = v ? 1 + Math.sin(stT * 5) * .03 : 1
     ctx.save(); ctx.translate(x + cw / 2, y + ch / 2); ctx.scale(k, k); rrect(-cw / 2, -ch / 2 + 6, cw, ch, 28, '#0004'); rrect(-cw / 2, -ch / 2, cw, ch, 28, s.farve, v ? '#ffe14d' : '#ffffff40', v ? 9 : 3)
     emoji(s.ikon, 0, iy, ih); text(s.navn, 0, ty, tz); if (!seen.includes(s.id) && mange) { star(cw / 2 - 12, -ch / 2 + 12, 19, '#ffe14d', Math.sin(stT * 3) * .2) } else if (!seen.includes(s.id)) { rrect(cw / 2 - 66, -ch / 2 - 8, 70, 32, 16, '#ffe14d'); text('NYT', cw / 2 - 31, -ch / 2 + 9, 21, '#5a2a00') } ctx.restore() })
