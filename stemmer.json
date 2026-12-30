@@ -12,7 +12,7 @@
   "vandt-abe": "Aben vandt! Godt spillet, alle sammen!",
   "vandt-pingvin": "Pingvinen vandt! Godt spillet, alle sammen!",
   "vandt-ko": "Koen vandt! Godt spillet, alle sammen!",
-  "vandt-enhjorning": "Enhjørningen vandt! Godt spillet, alle sammen!",
+  "vandt-enhjorning": "Den lyserøde enhjørning vandt! Godt spillet, alle sammen!",
   "vandt-robot": "Robotten vandt! Prøv igen!",
   "dyreraes-navn": "Dyreræs",
   "dyreraes": "Dyreræs! Tryk så hurtigt du kan, så løber dit dyr!",
@@ -38,5 +38,14 @@
   "vend-navn": "Vendespil",
   "vend": "Vendespil! Vend to kort, når det er din tur. Find alle parrene sammen!",
   "ballon-navn": "Ballonpop",
-  "ballon": "Ballonpop! Flyt dit sigte, og pop ballonerne i din egen farve. Guldballoner er for alle!"
+  "ballon": "Ballonpop! Flyt dit sigte, og pop ballonerne i din egen farve. Guldballoner er for alle!",
+  "skat-navn": "Skattejagt",
+  "skat": "Skattejagt! Find alle nøglerne i labyrinten, og løb så hen til skattekisten!",
+  "slange-navn": "Slangerne",
+  "slange": "Slangerne! Styr din slange, og spis æbler, så bliver du lang. Pas på de andre slanger!",
+  "find-navn": "Find dyret",
+  "find": "Find dyret! Hvem gemmer sig? Tryk på det rigtige dyr på din skærm!",
+  "tegn-navn": "Tegn sammen",
+  "tegn": "Tegn sammen! Mal med fingeren på din skærm, så kommer det op på fjernsynet!",
+  "vandt-enhlilla": "Den lilla enhjørning vandt! Godt spillet, alle sammen!"
 }

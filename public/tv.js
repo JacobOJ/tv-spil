@@ -3,10 +3,13 @@ const W = 1280, H = 720, TAU = Math.PI * 2
 const cv = document.getElementById('c'), ctx = cv.getContext('2d', { alpha: false })
 const qs = new URLSearchParams(location.search)
 const FONT = '"Baloo 2",Nunito,Roboto,system-ui,sans-serif'
+// \uE001 og \uE002 er vores egne billeder i dyr/ (enhjørning med lyserødt og med lilla hår)
+const BILLED = { '\uE001': 'enh1', '\uE002': 'enh2' }, billeder = {}
 export const DYR = [
+  ['enhjorning', '\uE001', '#b8d420', 'Enhjørningen'], ['enhlilla', '\uE002', '#4fd8c0', 'Enhjørningen'],
   ['hund', '🐶', '#ff5a5f', 'Hunden'], ['kat', '🐱', '#2f9bff', 'Katten'], ['kanin', '🐰', '#ff7ac8', 'Kaninen'], ['fro', '🐸', '#2fc85a', 'Frøen'],
   ['love', '🦁', '#ffb400', 'Løven'], ['panda', '🐼', '#9b5cff', 'Pandaen'], ['raev', '🦊', '#ff7a1a', 'Ræven'], ['gris', '🐷', '#e0559b', 'Grisen'],
-  ['abe', '🐵', '#a8703a', 'Aben'], ['pingvin', '🐧', '#17b8c4', 'Pingvinen'], ['ko', '🐮', '#7d8aa5', 'Koen'], ['enhjorning', '🦄', '#b8d420', 'Enhjørningen'],
+  ['abe', '🐵', '#a8703a', 'Aben'], ['pingvin', '🐧', '#17b8c4', 'Pingvinen'], ['ko', '🐮', '#7d8aa5', 'Koen'],
 ].map(([id, e, c, n]) => ({ id, e, c, n }))
 const ROBOT = { id: 'robot', e: '🤖', c: '#8d99ae', n: 'Robotten' }
 const rand = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a)
@@ -43,7 +46,7 @@ const music = { on: false, start(bpm = 120, vol = .09) { this.stop(); this.on = 
 
 // ---------- tegning ----------
 const ec = new Map()
-function sprite(e, size) { const b = size <= 40 ? 40 : size <= 72 ? 72 : size <= 130 ? 130 : 260, k = e + b; let s = ec.get(k); if (!s) { s = document.createElement('canvas'); s.width = s.height = Math.ceil(b * 1.3); const x = s.getContext('2d'); x.font = `${b}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(e, s.width / 2, s.height / 2 + b * .06); s.b = b; ec.set(k, s) } return s }
+function sprite(e, size) { const b = size <= 40 ? 40 : size <= 72 ? 72 : size <= 130 ? 130 : 260, k = e + b; let s = ec.get(k); if (!s) { s = document.createElement('canvas'); s.width = s.height = Math.ceil(b * 1.3); const x = s.getContext('2d'); x.font = `${b}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; if (billeder[e]) x.drawImage(billeder[e], 0, 0, s.width, s.height); else x.fillText(e, s.width / 2, s.height / 2 + b * .06); s.b = b; ec.set(k, s) } return s }
 function emoji(e, x, y, size, rot = 0, flip = 1, sy = 1) { const s = sprite(e, size), w = s.width * size / s.b; if (!rot && flip === 1 && sy === 1) { ctx.drawImage(s, x - w / 2, y - w / 2, w, w); return } ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot); ctx.scale(flip, sy); ctx.drawImage(s, -w / 2, -w / 2, w, w); ctx.restore() }
 function circle(x, y, r, c, line, lw = 5) { ctx.beginPath(); ctx.arc(x, y, Math.max(0, r), 0, TAU); if (c) { ctx.fillStyle = c; ctx.fill() } if (line) { ctx.strokeStyle = line; ctx.lineWidth = lw; ctx.stroke() } }
 function rrect(x, y, w, h, r, c, line, lw = 5) { r = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); if (c) { ctx.fillStyle = c; ctx.fill() } if (line) { ctx.strokeStyle = line; ctx.lineWidth = lw; ctx.stroke() } }
@@ -202,6 +205,7 @@ window.tvTilbage = () => { if (state === 'menu') return false; menu(); return tr
 window.__tv = { get state() { return state }, get players() { return players }, get g() { return g }, get game() { return game }, start: id => { valgt = id; start() }, menu, finish, get spil() { return spil } }
 
 async function hent() { const v = Date.now(), ids = await (await fetch('/games/index.json?' + v)).json(); for (const id of ids) try { spil.push({ ...(await import(`./games/${id}.js?${v}`)).default, id }) } catch (x) { fejl(x) } if (spil.length) valgt = (spil.find(s => !seen.includes(s.id)) || spil[0]).id }
+await Promise.all(Object.entries(BILLED).map(([k, f]) => { const i = new Image(); i.src = `/dyr/${f}.png`; return i.decode().then(() => { billeder[k] = i }).catch(fejl) }))
 await hent(); connect(); requestAnimationFrame(frame)
 setTimeout(() => send({ t: 'log', m: `åben: ${navigator.userAgent} ${innerWidth}x${innerHeight}@${devicePixelRatio}` }), 3000)
 tellAll()

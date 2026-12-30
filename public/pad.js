@@ -1,5 +1,5 @@
 // Telefon/tablet: vælg dyr, vælg spil, og vær controller.
-const $ = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e }
+const $ = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; const b = { '\uE001': 'enh1', '\uE002': 'enh2' }[txt]; if (b) { const i = new Image(); i.src = `/dyr/${b}.png`; i.className = 'billed'; i.draggable = false; i.alt = ''; e.append(i) } else if (txt != null) e.textContent = txt; return e }
 const app = document.getElementById('app')
 let store = {}; try { store = JSON.parse(localStorage.tvspil || '{}') } catch {}
 const save = () => { try { localStorage.tvspil = JSON.stringify(store) } catch {} }
