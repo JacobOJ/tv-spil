@@ -136,7 +136,7 @@ function finish() {
   if (state !== 'spil') return
   music.stop(); send({ t: 'log', m: `${cur.id} færdig: ${players.length} spillere, ${stT.toFixed(0)} s, ${(fr / stT).toFixed(1)} billeder/s, ${slow} langsomme` })
   const ps = [...players]
-  if (cur.mod) { ps.sort((a, b) => b.score - a.score); const top = ps[0] ? ps[0].score : 0; result = { ps: ps.map(p => ({ p, plads: 1 + ps.filter(q => q.score > p.score).length })), stars: 0 }; const v = ps.filter(p => p.score === top); setTimeout(() => say(v.length > 1 ? 'uafgjort' : v[0] ? 'vandt-' + v[0].dyr : 'godt'), 900) }
+  if (cur.mod) { ps.sort((a, b) => b.score - a.score); const top = ps[0] ? ps[0].score : 0; result = { ps: ps.map(p => ({ p, plads: 1 + ps.filter(q => q.score > p.score).length })), stars: 0 }; const v = ps.filter(p => p.score === top); const sg = g.stemme; setTimeout(() => say(sg ? sg : v.length > 1 ? 'uafgjort' : v[0] ? 'vandt-' + v[0].dyr : 'godt'), 900) }
   else { result = { ps: ps.map(p => ({ p, plads: 1 })), stars: clamp(Math.round(g.stars), 1, 3) }; setTimeout(() => say('godt'), 900) }
   sfx.win(); game = null; go('slut'); tellAll()
 }

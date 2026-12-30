@@ -24,5 +24,15 @@
   "monster-navn": "Fodr monstret",
   "monster": "Fodr monstret! Se, hvad monstret drømmer om. Har du det på din skærm, så tryk på det!",
   "stopdans-navn": "Stopdans",
-  "stopdans": "Stopdans! Tryk og dans, når musikken spiller. Når musikken stopper, må du ikke røre skærmen!"
+  "stopdans": "Stopdans! Tryk og dans, når musikken spiller. Når musikken stopper, må du ikke røre skærmen!",
+  "taarn-navn": "Byg et tårn",
+  "taarn": "Byg et tårn! Når det er din tur, så tryk, og slip klodsen lige oven på de andre. Hvor højt kan I bygge?",
+  "hop-navn": "Hoppebanen",
+  "hop": "Hoppebanen! Tryk for at hoppe over tingene. Fang stjernerne!",
+  "rum-navn": "Rumskibet",
+  "rum": "Rumskibet! Styr dit rumskib, og skyd meteorerne sammen. Pas på det store monster!",
+  "fodbold-navn": "Fodbold",
+  "fodbold": "Fodbold! Løb ind i bolden, og tryk for at skyde. De røde skal score i det blå mål, og de blå i det røde!",
+  "roede": "Det røde hold vandt! Godt spillet, alle sammen!",
+  "blaa": "Det blå hold vandt! Godt spillet, alle sammen!"
 }
