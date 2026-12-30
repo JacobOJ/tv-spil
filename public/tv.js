@@ -150,14 +150,17 @@ function finish() {
 
 // ---------- billedet ----------
 const BG = x => { grad(x, '#3a2391', '#6b3fc4', '#c05bb8'); x.fillStyle = '#ffffff14'; for (let i = 0; i < 26; i++) { x.beginPath(); x.arc((i * 211) % W, (i * 137) % H, 18 + i * 5 % 60, 0, TAU); x.fill() } }
+let rul = 0
 const KOL = () => spil.length > 15 ? 6 : 5
 const qr = new Image(); qr.src = '/qr.svg'
 function drawMenu() {
   bg('menu', BG)
   const mange = spil.length > 15, kol = KOL(), cw = mange ? 143 : 172, ch = mange ? 121 : 206, x0 = 34, y0 = mange ? 30 : 34, ih = mange ? 64 : 96, iy = mange ? -17 : -22, ty = mange ? 40 : 66, tz = mange ? 18 : 23
-  spil.forEach((s, i) => { const x = x0 + (i % kol) * (cw + 10), y = y0 + (i / kol | 0) * (ch + (mange ? 13 : 14)), v = s.id === valgt, k = v ? 1 + Math.sin(stT * 5) * .03 : 1
+  const rk = Math.ceil(n / kol), rh = ch + (mange ? 13 : 14), vr = Math.floor(Math.max(0, spil.findIndex(s => s.id === valgt)) / kol); rul += (clamp(vr - 2, 0, Math.max(0, rk - 5)) * rh - rul) * .18
+  spil.forEach((s, i) => { const x = x0 + (i % kol) * (cw + 10), y = y0 + (i / kol | 0) * rh - (mange ? rul : 0); if (y < -ch - 20 || y > H + 20) return; const v = s.id === valgt, k = v ? 1 + Math.sin(stT * 5) * .03 : 1
     ctx.save(); ctx.translate(x + cw / 2, y + ch / 2); ctx.scale(k, k); rrect(-cw / 2, -ch / 2 + 6, cw, ch, 28, '#0004'); rrect(-cw / 2, -ch / 2, cw, ch, 28, s.farve, v ? '#ffe14d' : '#ffffff40', v ? 9 : 3)
     emoji(s.ikon, 0, iy, ih); text(s.navn, 0, ty, tz); if (!seen.includes(s.id) && mange) { star(cw / 2 - 12, -ch / 2 + 12, 19, '#ffe14d', Math.sin(stT * 3) * .2) } else if (!seen.includes(s.id)) { rrect(cw / 2 - 66, -ch / 2 - 8, 70, 32, 16, '#ffe14d'); text('NYT', cw / 2 - 31, -ch / 2 + 9, 21, '#5a2a00') } ctx.restore() })
+  if (mange && rk > 5) { rrect(941, 34, 8, 652, 4, '#0004'); rrect(941, 34 + 652 * rul / (rk * rh), 8, 652 * 5 / rk, 4, '#ffffffa0') }
   rrect(958, 34, 290, 652, 34, '#0004'); rrect(983, 58, 240, 240, 22, '#fff'); if (qr.complete && qr.naturalWidth) ctx.drawImage(qr, 988, 63, 230, 230)
   emoji('📱', 1060, 336, 46, Math.sin(stT * 3) * .15); text('➜', 1104, 336, 34); emoji('📺', 1150, 336, 46); text(location.host, 1103, 382, 23, '#ffffffcc')
   const hs = humans(); hs.forEach((p, i) => { ctx.globalAlpha = p.on ? 1 : .4; const r = hs.length > 6 ? 30 : 38; token(p, 1010 + (i % 3) * 93, 450 + (i / 3 | 0) * (hs.length > 6 ? 68 : 92) + Math.sin(stT * 4 + i) * 5, r); ctx.globalAlpha = 1 })

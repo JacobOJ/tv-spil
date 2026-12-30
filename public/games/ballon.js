@@ -11,7 +11,7 @@ export default {
       update(dt) {
         nt -= dt; if (nt <= 0) { nt = .85 / Math.sqrt(Math.max(1, g.players.length)); if (!kø.length) kø = g.shuffle(g.players); const p = kø.pop(), alle = Math.random() < .08; if (g.players.includes(p)) b.push({ x: g.rand(90, W - 90), y: H + 70, p, alle, vx: 0, vy2: 0, vy: g.rand(85, 135) + g.t * .9, r: g.rand(46, 60), f: g.rand(6) }) }
         for (const q of b) { q.y -= (q.vy - q.vy2) * dt; q.vx *= Math.exp(-2 * dt); q.vy2 *= Math.exp(-2 * dt); q.x = g.clamp(q.x + (q.vx + Math.sin(g.t * 1.5 + q.f) * 26) * dt, 50, W - 50) } b = b.filter(q => !q.v && q.y > -90)
-        for (const p of g.players) { p.stik = Math.max(0, p.stik - dt); const k = Math.min(1, dt * 12); p.vx += (p.inp.x * 640 - p.vx) * k; p.vy += (p.inp.y * 640 - p.vy) * k; p.x = g.clamp(p.x + p.vx * dt, 30, W - 30); p.y = g.clamp(p.y + p.vy * dt, 40, H - 30) }
+        for (const p of g.players) { p.stik = Math.max(0, p.stik - dt); const k = Math.min(1, dt * 10), f = 470 * Math.hypot(p.inp.x, p.inp.y); p.vx += (p.inp.x * f - p.vx) * k; p.vy += (p.inp.y * f - p.vy) * k; p.x = g.clamp(p.x + p.vx * dt, 30, W - 30); p.y = g.clamp(p.y + p.vy * dt, 40, H - 30) }
       },
       draw() {
         g.bg('ballon', x => { g.grad(x, '#5ec3ff', '#cfefff', '#fff3d6'); x.fillStyle = '#ffffffc0'; for (const [a, c, r] of [[180, 160, 50], [240, 140, 66], [310, 165, 48], [900, 250, 46], [960, 225, 64], [1030, 252, 50], [560, 400, 36], [610, 384, 48], [660, 402, 34]]) { x.beginPath(); x.arc(a, c, r, 0, 7); x.fill() } })

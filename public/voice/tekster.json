@@ -65,5 +65,17 @@
  "tael-navn": "Hvor mange?",
  "tael": "Hvor mange er der? Tæl dyrene, og tryk på det rigtige tal!",
  "vip-navn": "Vip bakken",
- "vip": "Vip bakken! Hold alle fingeren samme vej, så kuglen triller hen til stjernerne. Pas på hullerne!"
+ "vip": "Vip bakken! Hold alle fingeren samme vej, så kuglen triller hen til stjernerne. Pas på hullerne!",
+ "muld-navn": "Muldvarpe",
+ "muld": "Muldvarpe! Tryk på det hul, hvor de stikker hovedet op. Men pas på pindsvinet, det stikker!",
+ "flyv-navn": "Flyv, flyv!",
+ "flyv": "Flyv, flyv! Tryk for at baske med vingerne. Fang stjernerne, og flyv gennem ringene!",
+ "ryd-navn": "Ryd op!",
+ "ryd": "Ryd op! Løb hen til legetøjet, og bær det til kassen med samme farve!",
+ "klatre-navn": "Klatreræs",
+ "klatre": "Klatreræs! Tryk til venstre eller højre for at klatre op til slottet. Pas på kaktusserne!",
+ "kaelk-navn": "Kælketur",
+ "kaelk": "Kælketur! Træk fingeren fra side til side, og saml gaver. Styr uden om træerne!",
+ "spoeg-navn": "Spøgelsesjagt",
+ "spoeg": "Spøgelsesjagt! Fang de små spøgelser. Det store kan I kun fange, når I alle sammen rører det på én gang!"
 }
