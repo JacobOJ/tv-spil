@@ -3,14 +3,12 @@
 import http from 'node:http'
 import fs from 'node:fs'
 import path from 'node:path'
-import os from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { WebSocketServer } from 'ws'
 import QRCode from 'qrcode'
+import { HOST, PORT } from './adresse.js'
 
 const ROOT = process.env.ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), 'public')
-const HOST = process.env.HOST || Object.values(os.networkInterfaces()).flat().find(a => a.family === 'IPv4' && !a.internal)?.address || '127.0.0.1'
-const PORT = +(process.env.PORT || 8010)
 const URL_PAD = `http://${HOST}:${PORT}/`
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.mp3': 'audio/mpeg', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json' }

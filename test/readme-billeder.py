@@ -7,7 +7,7 @@ her = pathlib.Path(__file__).resolve().parent.parent; U = 'http://127.0.0.1:8015
 ud = pathlib.Path(sys.argv[1]); ud.mkdir(parents=True, exist_ok=True)
 srv = subprocess.Popen(['node', str(her / 'server.js')], env={**os.environ, 'HOST': '127.0.0.1', 'PORT': '8015'}, stdout=subprocess.DEVNULL); time.sleep(.8)
 def tegning(p):
-    r = p.locator('.felt').bounding_box(); P = lambda x, y: (r['x'] + r['width'] * x, r['y'] + r['height'] * y)
+    r = p.locator('canvas.tegn').bounding_box(); P = lambda x, y: (r['x'] + r['width'] * x, r['y'] + r['height'] * y)
     for streg in ([(.25, .8), (.25, .5), (.5, .25), (.75, .5), (.75, .8), (.25, .8)], [(.25, .5), (.75, .5)], [(.44, .8), (.44, .62), (.56, .62), (.56, .8)]):
         p.mouse.move(*P(*streg[0])); p.mouse.down()
         for q in streg[1:]: p.mouse.move(*P(*q), steps=12)

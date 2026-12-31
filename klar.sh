@@ -3,6 +3,9 @@
 case "$1" in patch|minor|major) ;; *) echo 'Brug: klar.sh <patch|minor|major> "<commit-titel>" ["<uddybning>"]'; exit 1;; esac
 [ -n "$2" ] || { echo "Mangler commit-titel"; exit 1; }
 cd "$(dirname "$0")"; [ -f .env ] && . ./.env; ${PYTHON:-python3} test/proev.py menu >/tmp/menu-test.txt || { echo "MENUEN FEJLER, intet udgivet"; cat /tmp/menu-test.txt; exit 1; }
+# Repoet er offentligt: intet fra .env og ingen rigtig mailadresse må med
+case "$(git config user.email)" in *noreply*) ;; *) echo "STOP: git config user.email skal være en noreply-adresse"; exit 1;; esac
+git add .; for v in "$HOST" "${TV_ADB%%:*}" "$HA_ENV" "$KEYSTORE" "$HOME/" "$HA_TOKEN"; do [ -z "$v" ] || ! git grep --cached -nIF -e "$v" || { echo "STOP: det her må ikke i git"; exit 1; }; done
 npm version "$1" --no-git-tag-version >/dev/null && ./publicer.sh || exit 1
 git add . && git commit -qm "$2${3:+
 

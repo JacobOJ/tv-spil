@@ -2,7 +2,7 @@
 const RYTMER = ['x...x...x...x...', 'x...x.x.x...x...', 'x.x.x...x.x.x...', 'x...x...x.x.x...', 'x.....x.x...x...'], LYD = [[110, 'sine'], [330, 'triangle'], [180, 'sine'], [440, 'triangle'], [240, 'square'], [560, 'sine']]
 export default {
   navn: 'Trommeslager', ikon: '🥁', farve: '#d6336c', tid: 62, pad: { t: 'tryk', i: '🥁' },
-  bot(p, dt, g, game, tryk) { const n = p.noder.find(n => !n.v); if (n && n !== p.bn && n.t - g.t < (p.bf ?? .05)) { p.bn = n; p.bf = g.rand(-.1, .14); if (Math.random() < .9) tryk(p) } },
+  bot(p, dt, g, game, tryk) { const n = p.noder.find(n => !n.v); if (n && n !== p.bn && n.t - g.t < (p.bf === undefined ? .05 : p.bf)) { p.bn = n; p.bf = g.rand(-.1, .14); if (Math.random() < .9) tryk(p) } },
   create(g) {
     const { W, H, ctx } = g, SL = 60 / 104 / 4, LINJE = 590, FALD = 2.4; let takt = 0, ramt = 0
     // Noderne laves én takt ad gangen, så nye spillere bare kommer med fra næste takt

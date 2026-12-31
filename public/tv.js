@@ -67,7 +67,7 @@ function fx(dt) { parts = parts.filter(p => (p.l -= dt) > 0); for (const p of pa
 let ws, players = [], spil = [], state = 'menu', stT = 0, valgt = null, cur = null, game = null, g = null, afloest = false, nytKlar = false, result = null
 const send = m => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)) }
 const humans = () => players.filter(p => !p.bot)
-const udgave = await fetch('/udgave.json?' + Date.now()).then(r => r.json()).then(o => o.version).catch(() => '')
+let udgave = ''
 let seen = []; try { seen = JSON.parse(localStorage.tvset || '[]') } catch {}
 function stFor(p) {
   const o = { t: 'st', to: p.id, s: state, me: p.dyr ? { e: p.e, c: p.c } : null }
@@ -215,7 +215,12 @@ window.tvTilbage = () => { if (state === 'menu') return false; menu(); return tr
 window.__tv = { get state() { return state }, get players() { return players }, get g() { return g }, get game() { return game }, start: id => { valgt = id; start() }, menu, finish, get spil() { return spil } }
 
 async function hent() { const v = Date.now(), ids = await (await fetch('/games/index.json?' + v)).json(); for (const id of ids) try { spil.push({ ...(await import(`./games/${id}.js?${v}`)).default, id }) } catch (x) { fejl(x) } if (spil.length) valgt = (spil.find(s => !seen.includes(s.id)) || spil[0]).id }
+// På en Chromecast skal siden selv sige, at den er i gang. Ellers lukker Chromecasten den efter lidt tid.
+if (/CrKey/.test(navigator.userAgent)) { const s = document.createElement('script'); s.src = 'https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js'; s.onload = () => { try { cast.framework.CastReceiverContext.getInstance().start({ disableIdleTimeout: true, statusText: 'Spil på tv' }); setTimeout(() => send({ t: 'log', m: 'cast: holdes åben' }), 6000) } catch (x) { fejl(x) } }; document.head.append(s) }
+;(async () => {
+udgave = await fetch('/udgave.json?' + Date.now()).then(r => r.json()).then(o => o.version).catch(() => '')
 await Promise.all(Object.entries(BILLED).map(([k, f]) => { const i = new Image(); i.src = `/dyr/${f}.png`; return i.decode().then(() => { billeder[k] = i }).catch(fejl) }))
 await hent(); connect(); requestAnimationFrame(frame)
 setTimeout(() => send({ t: 'log', m: `åben: ${navigator.userAgent} ${innerWidth}x${innerHeight}@${devicePixelRatio}` }), 3000)
 tellAll()
+})()

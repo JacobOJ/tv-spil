@@ -1,7 +1,7 @@
 // Kanonkuglen: hold for at lade, slip for at skyde. Prikkerne viser, hvor langt kuglen når.
 export default {
   navn: 'Kanonkuglen', ikon: '🎯', farve: '#c92a2a', tid: 100, pad: { t: 'tryk', i: '🎯' },
-  bot(p, dt, g, game, tryk) { if (p.lad === null) { p.bt = (p.bt ?? 1) - dt; if (p.bt <= 0) { p.bv = g.pick(game.maal); if (p.bv) tryk(p) } return } const s = game.land(p, p.bv); if (!p.bv || p.bv.v || Math.abs(s) < 14 || p.lad > 4) { p.bt = g.rand(.4, 1.4); game.slip(p) } },
+  bot(p, dt, g, game, tryk) { if (p.lad === null) { p.bt = (p.bt === undefined ? 1 : p.bt) - dt; if (p.bt <= 0) { p.bv = g.pick(game.maal); if (p.bv) tryk(p) } return } const s = game.land(p, p.bv); if (!p.bv || p.bv.v || Math.abs(s) < 14 || p.lad > 4) { p.bt = g.rand(.4, 1.4); game.slip(p) } },
   create(g) {
     const { W, H, ctx } = g, G = 900, BUND = 650, kugler = [], maal = []; let ramt = 0, ny = 0; const antal = 10 + 7 * g.players.length, V = 1.02
     const plads = () => g.players.forEach((p, i) => { p.x = 70 + i * 62; p.y = BUND - 14 - (i % 2) * 70 }), kraft = p => { const q = (p.lad * .55) % 2; return 420 + 700 * (q > 1 ? 2 - q : q) }
