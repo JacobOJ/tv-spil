@@ -1,1 +1,13 @@
-{ "name": "tv-spil", "private": true, "version": "1.0.0", "type": "module", "dependencies": { "qrcode": "^1.5.4", "ws": "^8.18.0" } }
+{
+  "name": "tv-spil",
+  "private": true,
+  "version": "1.1.0",
+  "type": "module",
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "ws": "^8.18.0"
+  },
+  "scripts": {
+    "version": "node -p \"JSON.stringify({version:process.env.npm_package_version})\" > public/udgave.json"
+  }
+}

@@ -39,3 +39,4 @@ canvas.tegn{position:absolute;inset:0;margin:auto;width:auto;height:auto;max-wid
 .billed{width:1.3em;height:1.3em;display:block;margin:auto;pointer-events:none}
 .prikker{font-size:min(5vw,26px);color:#087f5b;letter-spacing:.15em;line-height:1.3;pointer-events:none}
 .brik{width:88%;height:82%;object-fit:contain;pointer-events:none;border-radius:14px}
+.udgave{font-size:13px;opacity:.65;padding-right:8px}

@@ -1,0 +1,18 @@
+# Kopiér til /etc/systemd/system/tv-spil.service, og ret BRUGER og /sti/til
+[Unit]
+Description=Spil på fjernsynet med telefoner og tablets
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=BRUGER
+EnvironmentFile=/sti/til/tv-spil/.env
+ExecStart=/usr/bin/node /sti/til/tv-spil/server.js
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+MemoryMax=300M
+
+[Install]
+WantedBy=multi-user.target

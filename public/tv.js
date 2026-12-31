@@ -67,11 +67,12 @@ function fx(dt) { parts = parts.filter(p => (p.l -= dt) > 0); for (const p of pa
 let ws, players = [], spil = [], state = 'menu', stT = 0, valgt = null, cur = null, game = null, g = null, afloest = false, nytKlar = false, result = null
 const send = m => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)) }
 const humans = () => players.filter(p => !p.bot)
+const udgave = await fetch('/udgave.json?' + Date.now()).then(r => r.json()).then(o => o.version).catch(() => '')
 let seen = []; try { seen = JSON.parse(localStorage.tvset || '[]') } catch {}
 function stFor(p) {
   const o = { t: 'st', to: p.id, s: state, me: p.dyr ? { e: p.e, c: p.c } : null }
   if (!p.dyr) { o.dyr = DYR.map(d => ({ id: d.id, e: d.e, c: d.c, o: players.some(q => q !== p && q.dyr === d.id) })); return o }
-  if (state === 'menu') { o.spil = spil.map(s => ({ id: s.id, n: s.navn, i: s.ikon, f: s.farve, ny: !seen.includes(s.id) })); o.valgt = valgt }
+  if (state === 'menu') { o.spil = spil.map(s => ({ id: s.id, n: s.navn, i: s.ikon, f: s.farve, ny: !seen.includes(s.id) })); o.valgt = valgt; o.v = udgave }
   if (state === 'intro') o.ikon = cur.ikon
   if (state === 'spil') o.pad = p.pad || cur.pad
   return o
@@ -165,6 +166,7 @@ function drawMenu() {
   emoji('📱', 1060, 336, 46, Math.sin(stT * 3) * .15); text('➜', 1104, 336, 34); emoji('📺', 1150, 336, 46); text(location.host, 1103, 382, 23, '#ffffffcc')
   const hs = humans(); hs.forEach((p, i) => { ctx.globalAlpha = p.on ? 1 : .4; const r = hs.length > 6 ? 30 : 38; token(p, 1010 + (i % 3) * 93, 450 + (i / 3 | 0) * (hs.length > 6 ? 68 : 92) + Math.sin(stT * 4 + i) * 5, r); ctx.globalAlpha = 1 })
   if (hs.length && valgt) { const k = 1 + Math.sin(stT * 6) * .05; rrect(1103 - 60 * k, 628 - 34 * k, 120 * k, 68 * k, 34, '#19c37d', '#fff', 4); text('▶', 1106, 630, 38) }
+  if (udgave) text('v' + udgave, 1103, 674, 16, '#ffffffa0')
 }
 function drawIntro() { bg('menu', BG); const k = Math.min(1, stT * 3); emoji(cur.ikon, W / 2, 270 + Math.sin(stT * 4) * 14, 240 * k + 1); text(cur.navn, W / 2, 470, 72, '#fff', 'center', '#0005')
   players.forEach((p, i) => token(p, W / 2 + (i - (players.length - 1) / 2) * 100, 600 + Math.abs(Math.sin(stT * 5 + i)) * -18, 40)) }

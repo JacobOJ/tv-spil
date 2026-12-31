@@ -51,7 +51,7 @@ function draw() {
   const top = $('div', 'top'), mig = $('button', 'mig', st.me.e); mig.style.background = st.me.c
   top.append(mig, $('div', 'flex')); app.append(top)
   if (st.s === 'menu') {
-    mig.trykket = () => { send({ t: 'skift' }) }
+    mig.trykket = () => { send({ t: 'skift' }) }; if (st.v) top.append($('small', 'udgave', 'v' + st.v))
     const sc = $('div', 'scroll'), g = $('div', 'grid')
     for (const s of st.spil) {
       const b = $('button', 'spil' + (s.id === st.valgt ? ' valgt' : '')); b.style.background = s.f
